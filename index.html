@@ -1,0 +1,360 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+.app {
+  --bg-primary: #ffffff;
+  --bg-secondary: #f5f4f0;
+  --bg-tertiary: #eeece8;
+  --text-primary: #1a1a1a;
+  --text-secondary: #6b6b6b;
+  --text-tertiary: #999;
+  --border: rgba(0,0,0,0.1);
+  --border-md: rgba(0,0,0,0.18);
+  --card-bg: #ffffff;
+  --nav-active: #ffffff;
+  --badge-bg: #e8e6e0;
+  --filter-active-bg: #1a1a1a;
+  --filter-active-text: #ffffff;
+  transition: all 0.3s ease;
+  display: flex; min-height: 100vh;
+  background: var(--bg-tertiary);
+  font-family: var(--font-sans);
+}
+
+.app.dark {
+  --bg-primary: #1e1e1e;
+  --bg-secondary: #181818;
+  --bg-tertiary: #111111;
+  --text-primary: #e8e8e8;
+  --text-secondary: #b0b0b0;
+  --text-tertiary: #777;
+  --border: rgba(255,255,255,0.08);
+  --border-md: rgba(255,255,255,0.18);
+  --card-bg: #242424;
+  --nav-active: #2a2a2a;
+  --badge-bg: #2a2a2a;
+  --filter-active-bg: #e8e8e8;
+  --filter-active-text: #1a1a1a;
+}
+
+.sidebar {
+  width: 260px; min-width: 260px;
+  background: var(--bg-secondary);
+  border-right: 0.5px solid var(--border);
+  padding: 16px 0;
+  display: flex; flex-direction: column;
+  transition: background 0.3s, border-color 0.3s;
+}
+
+.sidebar-logo {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 4px 16px 12px;
+}
+.sidebar-logo span { font-size: 16px; font-weight: 500; color: var(--text-primary); transition: color 0.3s; }
+.sidebar-logo svg { color: var(--text-secondary); transition: color 0.3s; }
+
+.sidebar-nav { padding: 0 8px; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 10px; border-radius: 8px;
+  font-size: 14px; color: var(--text-secondary);
+  cursor: pointer; transition: background 0.15s, color 0.3s;
+}
+.nav-item:hover { background: var(--nav-active); color: var(--text-primary); }
+.nav-item.active { background: var(--nav-active); color: var(--text-primary); font-weight: 500; }
+.nav-item svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+.upgrade-badge {
+  font-size: 11px; background: var(--badge-bg);
+  border: 0.5px solid var(--border-md);
+  border-radius: 20px; padding: 2px 8px;
+  color: var(--text-secondary); margin-left: auto;
+  transition: all 0.3s;
+}
+
+.sidebar-spacer { flex: 1; }
+
+.first-app-btn {
+  margin: 12px 8px 8px;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px 14px; border-radius: 8px;
+  font-size: 14px; font-weight: 500;
+  background: linear-gradient(135deg, #7c6ff7, #a78bfa);
+  color: white; border: none; cursor: pointer;
+  transition: opacity 0.15s, transform 0.1s;
+}
+.first-app-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+.first-app-btn:active { transform: scale(0.98); }
+
+.main { flex: 1; padding: 40px 48px; overflow-y: auto; }
+
+.main-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 28px;
+}
+.main-title { font-size: 24px; font-weight: 500; color: var(--text-primary); transition: color 0.3s; }
+
+.header-actions { display: flex; align-items: center; gap: 10px; }
+
+.theme-btn {
+  width: 38px; height: 38px; border-radius: 50%;
+  border: 0.5px solid var(--border-md);
+  background: var(--bg-primary);
+  color: var(--text-secondary);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: background 0.3s, color 0.3s, border-color 0.3s;
+}
+.theme-btn:hover { background: var(--bg-secondary); color: var(--text-primary); }
+
+.new-btn {
+  background: var(--filter-active-bg); color: var(--filter-active-text);
+  border: none; border-radius: 8px;
+  padding: 9px 18px; font-size: 14px; font-weight: 500;
+  cursor: pointer; transition: all 0.3s;
+}
+.new-btn:hover { opacity: 0.85; }
+
+.tabs {
+  display: flex; border-bottom: 0.5px solid var(--border);
+  margin-bottom: 24px; transition: border-color 0.3s;
+}
+.tab {
+  font-size: 14px; padding: 8px 0; margin-right: 24px;
+  color: var(--text-secondary); cursor: pointer;
+  border-bottom: 2px solid transparent; transition: color 0.3s, border-color 0.15s;
+}
+.tab.active { color: var(--text-primary); border-bottom-color: var(--text-primary); font-weight: 500; }
+.tab:hover { color: var(--text-primary); }
+
+.filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 28px; }
+.filter-btn {
+  font-size: 13px; padding: 6px 14px;
+  border-radius: 20px; border: 0.5px solid var(--border-md);
+  background: var(--bg-primary); color: var(--text-secondary);
+  cursor: pointer; transition: all 0.3s;
+}
+.filter-btn.active { background: var(--filter-active-bg); color: var(--filter-active-text); border-color: var(--filter-active-bg); font-weight: 500; }
+.filter-btn:hover:not(.active) { background: var(--bg-secondary); color: var(--text-primary); }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; }
+
+.card {
+  background: var(--card-bg);
+  border: 0.5px solid var(--border);
+  border-radius: 12px; overflow: hidden; cursor: pointer;
+  transition: border-color 0.15s, transform 0.1s, background 0.3s;
+}
+.card:hover { border-color: var(--border-md); transform: translateY(-2px); }
+.card-thumb { height: 160px; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+.card-label { padding: 12px 14px; font-size: 14px; color: var(--text-primary); transition: color 0.3s; }
+
+.thumb-writing { background: #2a2a2a; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 20px; }
+.thumb-writing .tag { font-size: 10px; color: #888; text-align: left; width: 100%; }
+.thumb-writing .highlight { background: #00c875; color: #1a1a1a; font-size: 15px; font-weight: 600; padding: 5px 10px; border-radius: 4px; width: 100%; text-align: center; }
+.thumb-writing .line { height: 6px; background: #444; border-radius: 3px; margin: 5px 0; }
+
+.thumb-prd { background: #ddeeff; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; position: relative; padding: 16px; }
+.prd-card { background: white; border-radius: 8px; padding: 10px 14px; border: 1px solid #c5d8ef; position: absolute; top: 20px; left: 24px; font-size: 11px; font-weight: 600; color: #3a7ab8; }
+.prd-proto { width: 90px; height: 60px; background: #a8c8f0; border-radius: 6px; position: absolute; bottom: 24px; right: 28px; display: flex; align-items: center; justify-content: center; }
+.prd-inner { background: #6aa8d8; border-radius: 4px; width: 60px; height: 30px; }
+
+.thumb-slack { background: #e8e4f4; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 8px; padding: 16px; }
+.slack-search { background: white; border-radius: 8px; padding: 7px 12px; display: flex; align-items: center; gap: 8px; width: 85%; border: 0.5px solid #c8bce8; }
+.slack-text { font-size: 11px; color: #666; }
+.slack-tag { background: white; border-radius: 6px; padding: 5px 10px; font-size: 11px; color: #7c5cbf; width: 75%; border: 0.5px solid #c8bce8; }
+
+.thumb-notes { background: #d6f0e4; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; gap: 16px; padding: 20px; }
+.notes-wave { height: 4px; background: #3a9e6e; border-radius: 2px; opacity: 0.6; }
+.notes-line { height: 4px; background: #3a9e6e; border-radius: 2px; }
+
+.thumb-brainstorm { background: #d6e8f8; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+.cloud { width: 80px; height: 50px; background: white; border-radius: 50px; display: flex; align-items: center; justify-content: center; border: 1px solid #b0ccec; font-size: 24px; color: #4a90c8; font-weight: 500; }
+
+.thumb-flash { background: #e4eefa; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+.flash-card { background: white; border-radius: 8px; padding: 14px 20px; border: 0.5px solid #b8cce4; font-size: 18px; color: #2a6ab0; font-weight: 500; }
+.flash-card2 { background: #c8ddf5; border-radius: 8px; padding: 14px 20px; border: 0.5px solid #a0bcd8; font-size: 14px; color: #4a7aaa; margin-left: -8px; margin-top: 20px; }
+</style>
+
+<div class="app" id="app">
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <span>Claude</span>
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <rect x="2" y="2" width="5" height="12" rx="1" fill="currentColor" opacity="0.4"/>
+        <rect x="9" y="2" width="5" height="12" rx="1" fill="currentColor" opacity="0.4"/>
+      </svg>
+    </div>
+    <div class="sidebar-nav">
+      <div class="nav-item">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><line x1="8" y1="3" x2="8" y2="13" stroke-linecap="round"/><line x1="3" y1="8" x2="13" y2="8" stroke-linecap="round"/></svg>
+        새 채팅
+      </div>
+      <div class="nav-item">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="6.5" cy="6.5" r="4"/><path d="M11 11l3 3" stroke-linecap="round"/></svg>
+        검색
+      </div>
+      <div class="nav-item">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M5 7h6M5 9.5h4" stroke-linecap="round"/></svg>
+        사용자 지정
+      </div>
+      <div style="height:8px"></div>
+      <div class="nav-item">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2 4h12M2 8h12M2 12h12" stroke-linecap="round"/></svg>
+        채팅
+      </div>
+      <div class="nav-item">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>
+        프로젝트
+      </div>
+      <div class="nav-item active">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="1.5" y="1.5" width="5" height="5" rx="1"/><rect x="9.5" y="1.5" width="5" height="5" rx="1"/><rect x="1.5" y="9.5" width="5" height="5" rx="1"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/></svg>
+        아티팩트
+      </div>
+      <div class="nav-item">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><polyline points="4,10 7,4 10,8 12,6 14,10"/></svg>
+        코드
+        <span class="upgrade-badge">업그레이드</span>
+      </div>
+    </div>
+
+    <div class="sidebar-spacer"></div>
+
+    <button class="first-app-btn" onclick="sendPrompt('나의 첫 번째 앱을 만들어줘')">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="white"><polygon points="2,1 13,7 2,13"/></svg>
+      First App
+    </button>
+  </div>
+
+  <div class="main">
+    <div class="main-header">
+      <div class="main-title">아티팩트</div>
+      <div class="header-actions">
+        <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">
+          <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+        <button class="new-btn">새 아티팩트</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <div class="tab active" onclick="setTab(this)">영감</div>
+      <div class="tab" onclick="setTab(this)">내 아티팩트</div>
+    </div>
+
+    <div class="filters">
+      <button class="filter-btn active" onclick="setFilter(this)">전체</button>
+      <button class="filter-btn" onclick="setFilter(this)">새로운 것 배우기</button>
+      <button class="filter-btn" onclick="setFilter(this)">라이프 핵</button>
+      <button class="filter-btn" onclick="setFilter(this)">게임하기</button>
+      <button class="filter-btn" onclick="setFilter(this)">창의적으로 생각하기</button>
+      <button class="filter-btn" onclick="setFilter(this)">휴식하기</button>
+    </div>
+
+    <div class="grid">
+      <div class="card" onclick="sendPrompt('글쓰기 에디터 아티팩트를 만들어줘')">
+        <div class="card-thumb">
+          <div class="thumb-writing">
+            <div class="tag">me and my colleague</div>
+            <div class="highlight">my colleague and I</div>
+            <div style="font-size:9px;color:#888;margin-top:4px;width:100%;">Use 'I' instead of 'me' as the subject, put the other person first, and correct the spelling of 'colleague'</div>
+            <div><div class="line" style="width:160px"></div><div class="line" style="width:120px"></div><div class="line" style="width:140px"></div></div>
+          </div>
+        </div>
+        <div class="card-label">글쓰기 에디터</div>
+      </div>
+
+      <div class="card" onclick="sendPrompt('PRD를 프로토타입으로 변환하는 아티팩트를 만들어줘')">
+        <div class="card-thumb">
+          <div class="thumb-prd">
+            <div class="prd-card">PRD</div>
+            <div class="prd-proto"><div class="prd-inner"></div></div>
+            <svg style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)" width="28" height="16" viewBox="0 0 28 16">
+              <line x1="0" y1="8" x2="22" y2="8" stroke="#3a7ab8" stroke-width="1.5"/>
+              <polyline points="16,4 24,8 16,12" fill="none" stroke="#3a7ab8" stroke-width="1.5" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+        <div class="card-label">PRD를 프로토타입으로</div>
+      </div>
+
+      <div class="card" onclick="sendPrompt('Slack 프로젝트 인사이트 아티팩트를 만들어줘')">
+        <div class="card-thumb">
+          <div class="thumb-slack">
+            <div class="slack-search">
+              <span style="font-size:14px;">🔷</span>
+              <span class="slack-text">onboarding</span>
+            </div>
+            <div class="slack-tag"># ux-feedback</div>
+            <div class="slack-tag"># proj-onboarding</div>
+          </div>
+        </div>
+        <div class="card-label">Slack 프로젝트 인사이트</div>
+      </div>
+
+      <div class="card" onclick="sendPrompt('원시 노트를 변환하는 아티팩트를 만들어줘')">
+        <div class="card-thumb">
+          <div class="thumb-notes">
+            <div>
+              <div class="notes-wave" style="width:50px"></div>
+              <div class="notes-wave" style="width:38px;margin:5px 0"></div>
+              <div class="notes-wave" style="width:44px"></div>
+              <div class="notes-wave" style="width:42px;margin-top:5px"></div>
+            </div>
+            <div style="font-size:20px;color:#3a9e6e">→</div>
+            <div>
+              <div class="notes-line" style="width:50px"></div>
+              <div class="notes-line" style="width:50px;margin:5px 0"></div>
+              <div class="notes-line" style="width:50px"></div>
+              <div class="notes-line" style="width:50px;margin-top:5px"></div>
+            </div>
+          </div>
+        </div>
+        <div class="card-label">원시 노트 변환기</div>
+      </div>
+
+      <div class="card" onclick="sendPrompt('브레인스토밍 아이디어 생성기 아티팩트를 만들어줘')">
+        <div class="card-thumb">
+          <div class="thumb-brainstorm"><div class="cloud">?</div></div>
+        </div>
+        <div class="card-label">브레인스토밍 아이디어 생성기</div>
+      </div>
+
+      <div class="card" onclick="sendPrompt('플래시카드 학습 아티팩트를 만들어줘')">
+        <div class="card-thumb">
+          <div class="thumb-flash">
+            <div class="flash-card">你好</div>
+            <div class="flash-card2">hola</div>
+          </div>
+        </div>
+        <div class="card-label">플래시카드</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let isDark = false;
+
+const sunSVG = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`;
+const moonSVG = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+
+function toggleTheme() {
+  isDark = !isDark;
+  document.getElementById('app').classList.toggle('dark', isDark);
+  const btn = document.getElementById('themeBtn');
+  btn.innerHTML = isDark ? sunSVG : moonSVG;
+  btn.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }], { duration: 400, easing: 'ease' });
+}
+
+function setTab(el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+function setFilter(el) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+}
+</script>
